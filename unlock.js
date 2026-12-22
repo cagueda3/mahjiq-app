@@ -60,7 +60,7 @@
 
   function showForm(sealed) {
     var lock = document.getElementById("lock"); lock.textContent = "";
-    var img = el("img", "width:112px;height:112px;border-radius:24px;"); img.src = "icon-192.png"; img.alt = "Mahj IQ";
+    var img = el("img", "width:112px;height:112px;border-radius:24px;"); img.src = "icon-192-cf4fe471.png"; img.alt = "Mahj IQ";
     var form = el("form", "display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:320px;");
     var label = el("label", "color:#1b2a3a;font:16px system-ui,-apple-system,sans-serif;", "Enter your passphrase"); label.htmlFor = "pass";
     var input = el("input", "width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #c9c4b6;background:#ffffff;color:#1b2a3a;font:16px system-ui,sans-serif;");
