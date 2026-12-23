@@ -8,6 +8,7 @@
   var KEY_NAME = "mahjiq-lock-key";
   var BUILD_NAME = "mahjiq-build";
   var APP_CACHE = "mahjiq-app";
+  var STAGE_CACHE = "mahjiq-app-next";
 
   var swReady = ("serviceWorker" in navigator)
     ? navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function () { return navigator.serviceWorker.ready; })
@@ -42,12 +43,27 @@
     return swReady.then(function () { return caches.open(APP_CACHE); }).then(function (cache) {
       return cache.match(gameUrl).then(function (hit) {
         if (hit && saved === header.build) return;
-        return caches.delete(APP_CACHE).then(function () { return caches.open(APP_CACHE); }).then(function (fresh) {
-          return Promise.all(header.files.map(function (f) {
-            var body = plain.slice(base + f.at, base + f.at + f.len);
-            return fresh.put(new URL("app/" + f.path, location.href).href, new Response(body, { headers: { "Content-Type": f.type } }));
-          }));
-        }).then(function () { try { localStorage.setItem(BUILD_NAME, header.build); } catch (e) {} });
+        function put(cache, f) {
+          var body = plain.slice(base + f.at, base + f.at + f.len);
+          return cache.put(new URL("app/" + f.path, location.href).href, new Response(body, { headers: { "Content-Type": f.type } }));
+        }
+        function fill(name, files) {
+          return caches.delete(name).then(function () { return caches.open(name); }).then(function (c) {
+            return Promise.all(files.map(function (f) { return put(c, f); })).then(function () { return c; });
+          });
+        }
+        // Write the new version beside the old one first: if the phone is full, the old app stays and opens.
+        return fill(STAGE_CACHE, header.files).then(function () {
+          var rest = header.files.filter(function (f) { return f.path !== "index.html"; });
+          var front = header.files.filter(function (f) { return f.path === "index.html"; });
+          // The front page goes in last, so a half-written app is never treated as ready.
+          return caches.delete(STAGE_CACHE)
+            .then(function () { return fill(APP_CACHE, rest); })
+            .then(function (app) { return Promise.all(front.map(function (f) { return put(app, f); })); })
+            .then(function () { try { localStorage.setItem(BUILD_NAME, header.build); } catch (e) {} });
+        }, function (err) {
+          return caches.delete(STAGE_CACHE).then(function () { if (!hit) throw err; });
+        });
       });
     }).then(function () { location.replace(gameUrl); });
   }
