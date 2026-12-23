@@ -4,7 +4,7 @@
 // - The game's files under app/ were unscrambled on this device by unlock.js and live only in this
 //   device's offline storage; they are never fetched from the web. If they are missing, the lock page opens.
 // Only this page's own storage is touched (StrikeRX, Rose's Moons and Treasure Tunnel on the same site keep their own).
-const SHELL_CACHE = "mahjiq-shell-20261222205120";
+const SHELL_CACHE = "mahjiq-shell-20261223145320";
 const APP_CACHE = "mahjiq-app";
 const SHELL = ["./", "index.html", "unlock.js", "app.enc", "manifest.webmanifest", "icon-180-cf4fe471.png", "icon-192-cf4fe471.png", "icon-512-cf4fe471.png"];
 
